@@ -126,7 +126,9 @@ func (app *App) UpdateAllocs(ctx context.Context, refreshInterval time.Duration)
 				// This means that the alloc id we have in our map isn't running anymore, so enqueue it for deletion.
 				if _, ok := runningAllocs[r.ID]; !ok {
 					app.log.Info("enqueing non running alloc for deletion", "id", r.ID, "namespace", r.Namespace, "job", r.Job.Name, "group", r.TaskGroup)
+					app.Lock()
 					app.expiredAllocs = append(app.expiredAllocs, r.ID)
+					app.Unlock()
 				}
 			}
 
